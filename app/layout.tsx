@@ -21,11 +21,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Vision AI Pos",
-  description: "Point of Sale system powered by Vision AI",
+  title: "Linkits POS",
+  description: "Linkits point of sale",
   icons: {
-    icon: "/logo.svg",
-    apple: "/logo.svg",
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/tab-icon.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: "/apple-icon.png",
   },
 };
 

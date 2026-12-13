@@ -704,7 +704,7 @@ export function CheckoutSection() {
     const result = await printOrderSlip(
       {
         title: "Order Slip",
-        businessName: "Vision AI POS",
+        businessName: "Linkits POS",
         orderNumber,
         orderType: orderTypeLabel,
         tableNumber: orderType === "dine-in" ? tableNumber : undefined,
