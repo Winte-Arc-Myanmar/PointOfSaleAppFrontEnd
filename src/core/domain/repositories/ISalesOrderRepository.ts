@@ -17,6 +17,7 @@ export interface GetSalesOrdersParams {
   customerId?: string;
   dateFrom?: string;
   dateTo?: string;
+  serviceType?: string;
 }
 
 export interface GetSalesOrderEditsParams {
