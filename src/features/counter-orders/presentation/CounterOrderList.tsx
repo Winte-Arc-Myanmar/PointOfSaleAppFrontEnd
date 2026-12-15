@@ -57,6 +57,7 @@ export function CounterOrderList() {
     sortBy: "createdAt",
     sortOrder: "desc",
     status: statusFilter !== ALL ? statusFilter : undefined,
+    serviceType: "COUNTER,TAKEAWAY",
   });
   const orders = ordersResult?.items ?? [];
 

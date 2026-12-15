@@ -56,6 +56,7 @@ export class ApiSalesOrderRepository implements ISalesOrderRepository {
         ...(params?.customerId ? { customerId: params.customerId } : {}),
         ...(params?.dateFrom ? { dateFrom: params.dateFrom } : {}),
         ...(params?.dateTo ? { dateTo: params.dateTo } : {}),
+        ...(params?.serviceType ? { serviceType: params.serviceType } : {}),
       },
     });
     const parsed = parsePaginatedResponse<SalesOrderDto>({ data, meta }, { page, limit });
