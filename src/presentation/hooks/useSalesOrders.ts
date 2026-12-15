@@ -24,6 +24,7 @@ export function useSalesOrders(params?: GetSalesOrdersParams) {
       params?.customerId,
       params?.dateFrom,
       params?.dateTo,
+      params?.serviceType,
     ],
     queryFn: () => {
       const service = container.resolve<ISalesOrderService>("salesOrderService");
