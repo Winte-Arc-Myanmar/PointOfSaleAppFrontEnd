@@ -324,6 +324,7 @@ export const API_ENDPOINTS = {
     TENANT_RESET: (id: string) => `/v1/system-admin/tenants/${id}/reset`,
   },
   VENUE_SETTINGS: "/v1/venue-settings",
+  SLIP_INFO: "/v1/venue-settings/slip-info",
   SPA_PACKAGES: {
     LIST: "/v1/spa-packages",
     BY_ID: (id: string) => `/v1/spa-packages/${id}`,
