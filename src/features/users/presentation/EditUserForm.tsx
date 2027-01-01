@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useUser, useUpdateUser } from "@/presentation/hooks/useUsers";
@@ -61,6 +62,8 @@ export function EditUserForm({ userId }: { userId: string }) {
     },
   });
   const isOwner = useIsOwner();
+  const { data: session } = useSession();
+  const isSelf = Boolean(session?.user?.id) && session?.user?.id === userId;
   const roles = (options?.roles ?? []).filter(
     (r) => (!user?.tenantId || r.tenantId === user.tenantId) && (isOwner || !r.isOwner),
   );
@@ -219,7 +222,7 @@ export function EditUserForm({ userId }: { userId: string }) {
               control={form.control}
               name="roleId"
               render={({ field }) => (
-                <Select value={field.value || undefined} onValueChange={field.onChange}>
+                <Select value={field.value || undefined} onValueChange={field.onChange} disabled={isSelf}>
                   <SelectTrigger id="roleId">
                     <SelectValue placeholder={user.roleName ?? "Select role"} />
                   </SelectTrigger>
@@ -243,6 +246,7 @@ export function EditUserForm({ userId }: { userId: string }) {
                 <Select
                   value={field.value || "__all__"}
                   onValueChange={(value) => field.onChange(value === "__all__" ? "" : value)}
+                  disabled={isSelf}
                 >
                   <SelectTrigger id="branchId">
                     <SelectValue />
@@ -259,6 +263,11 @@ export function EditUserForm({ userId }: { userId: string }) {
               )}
             />
           </div>
+          {isSelf ? (
+            <p className="text-xs text-muted sm:col-span-2">
+              You can&apos;t change your own role or branch. Ask someone else who can edit users.
+            </p>
+          ) : null}
         </div>
         <div className="grid gap-2">
           <Label htmlFor="preferredLanguage">Preferred language *</Label>

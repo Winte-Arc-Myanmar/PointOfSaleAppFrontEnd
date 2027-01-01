@@ -8,7 +8,7 @@ import type {
   GetRolesParams,
   IRoleRepository,
 } from "@/core/domain/repositories/IRoleRepository";
-import type { Role } from "@/core/domain/entities/Role";
+import type { Role, RoleTemplate } from "@/core/domain/entities/Role";
 import type { CreateRoleDto } from "@/core/application/dtos/RoleDto";
 import type { PaginatedResult } from "@/core/domain/types/pagination";
 
@@ -41,6 +41,10 @@ export class RoleService implements IRoleService {
 
   getAvailablePermissionIds(): Promise<string[]> {
     return this.repo.getAvailablePermissionIds();
+  }
+
+  getTemplates(tenantId?: string): Promise<RoleTemplate[]> {
+    return this.repo.getTemplates(tenantId);
   }
 }
 

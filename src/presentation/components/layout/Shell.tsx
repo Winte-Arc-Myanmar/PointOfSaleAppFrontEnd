@@ -63,6 +63,7 @@ const routeTitles: Record<string, string> = {
   "/uom-classes": "UOM Classes",
   "/uoms": "UOMs",
   "/roles": "Roles",
+  "/role-templates": "Role templates",
   "/data-transfer": "Import / Export",
   "/admin/onboard": "New shop",
   "/admin/create-user": "Create user",
