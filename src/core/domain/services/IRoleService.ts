@@ -3,7 +3,7 @@
  * Domain layer.
  */
 
-import type { Role } from "@/core/domain/entities/Role";
+import type { Role, RoleTemplate } from "@/core/domain/entities/Role";
 import type { CreateRoleDto } from "@/core/application/dtos/RoleDto";
 import type { GetRolesParams } from "../repositories/IRoleRepository";
 import type { PaginatedResult } from "../types/pagination";
@@ -16,5 +16,6 @@ export interface IRoleService {
   assignPermissions(roleId: string, permissionIds: string[]): Promise<void>;
   setPermissions(roleId: string, permissionIds: string[]): Promise<void>;
   getAvailablePermissionIds(): Promise<string[]>;
+  getTemplates(tenantId?: string): Promise<RoleTemplate[]>;
 }
 

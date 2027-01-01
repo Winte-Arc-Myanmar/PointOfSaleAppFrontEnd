@@ -3,7 +3,7 @@
  * Domain layer - role data access via backend.
  */
 
-import type { Role } from "@/core/domain/entities/Role";
+import type { Role, RoleTemplate } from "@/core/domain/entities/Role";
 import type { CreateRoleDto } from "@/core/application/dtos/RoleDto";
 import type { PaginatedResult } from "../types/pagination";
 
@@ -21,5 +21,6 @@ export interface IRoleRepository {
   /** Make the role hold exactly these permissions. */
   setPermissions(roleId: string, permissionIds: string[]): Promise<void>;
   getAvailablePermissionIds(): Promise<string[]>;
+  getTemplates(tenantId?: string): Promise<RoleTemplate[]>;
 }
 
