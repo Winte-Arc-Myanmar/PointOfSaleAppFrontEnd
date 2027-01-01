@@ -26,6 +26,7 @@ import {
 import { OtherIncomePanel } from "./plain/OtherIncomePanel";
 import { SalesSummaryPanel } from "./plain/SalesSummaryPanel";
 import { SaleSummaryReportPanel } from "./plain/SaleSummaryReportPanel";
+import { AreaItemsPanel } from "./pos/AreaItemsPanel";
 import { BarCategoriesPanel } from "./pos/BarCategoriesPanel";
 import { KtvSessionsPanel } from "./pos/KtvSessionsPanel";
 import { HostessesPanel } from "./pos/HostessesPanel";
@@ -149,13 +150,16 @@ export function ReportsDashboard() {
           {!rangeInvalid && tab === "spa-summary" && range ? <SalesSummaryPanel range={range} posType="SPA" /> : null}
           {!rangeInvalid && tab === "spa-bills" && range ? <PosBillsPanel range={range} posType="SPA" /> : null}
           {!rangeInvalid && tab === "spa-menu" && range ? <SpaMenuPanel range={range} /> : null}
+          {!rangeInvalid && tab === "spa-items" && range ? <AreaItemsPanel key="spa" range={range} posType="SPA" /> : null}
           {!rangeInvalid && tab === "ktv-summary" && range ? <SalesSummaryPanel range={range} posType="KTV" /> : null}
           {!rangeInvalid && tab === "ktv-bills" && range ? <PosBillsPanel range={range} posType="KTV" /> : null}
           {!rangeInvalid && tab === "ktv-sessions" && range ? <KtvSessionsPanel range={range} /> : null}
           {!rangeInvalid && tab === "ktv-hostesses" && range ? <HostessesPanel range={range} /> : null}
+          {!rangeInvalid && tab === "ktv-items" && range ? <AreaItemsPanel key="ktv" range={range} posType="KTV" /> : null}
           {!rangeInvalid && tab === "bar-summary" && range ? <SalesSummaryPanel range={range} posType="BAR" /> : null}
           {!rangeInvalid && tab === "bar-bills" && range ? <PosBillsPanel range={range} posType="BAR" /> : null}
           {!rangeInvalid && tab === "bar-categories" && range ? <BarCategoriesPanel range={range} /> : null}
+          {!rangeInvalid && tab === "bar-items" && range ? <AreaItemsPanel key="bar" range={range} posType="BAR" /> : null}
           {!rangeInvalid && tab === "shifts" && range ? <ShiftsPanel range={range} /> : null}
           {!rangeInvalid && tab === "card-usage" && range ? <CardActivityPanel key="usage" range={range} kind="USAGE" /> : null}
           {!rangeInvalid && tab === "card-money" && range ? <CardActivityPanel key="money" range={range} kind="MONEY" /> : null}

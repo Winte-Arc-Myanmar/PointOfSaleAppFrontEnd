@@ -186,6 +186,7 @@ export interface ItemSalesDto {
     variantId?: string;
     productId?: string;
     productName?: string;
+    variantName?: string | null;
     variantSku?: string;
     categoryId?: string;
     categoryName?: string;
