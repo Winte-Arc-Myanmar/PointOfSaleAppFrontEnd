@@ -294,6 +294,7 @@ export function toItemSales(dto: ItemSalesDto): ItemSalesReport {
       variantId: text(row.variantId),
       productId: text(row.productId),
       productName: text(row.productName),
+      variantName: text(row.variantName),
       variantSku: text(row.variantSku),
       categoryId: text(row.categoryId),
       categoryName: text(row.categoryName),

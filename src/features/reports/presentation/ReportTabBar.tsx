@@ -23,6 +23,7 @@ export const REPORT_TAB_GROUPS = [
       { id: "spa-summary", label: "Summary" },
       { id: "spa-bills", label: "Bills" },
       { id: "spa-menu", label: "By menu" },
+      { id: "spa-items", label: "Items summary" },
     ],
   },
   {
@@ -33,6 +34,7 @@ export const REPORT_TAB_GROUPS = [
       { id: "ktv-bills", label: "Bills" },
       { id: "ktv-sessions", label: "Sessions" },
       { id: "ktv-hostesses", label: "Hostesses" },
+      { id: "ktv-items", label: "Items summary" },
     ],
   },
   {
@@ -42,6 +44,7 @@ export const REPORT_TAB_GROUPS = [
       { id: "bar-summary", label: "Summary" },
       { id: "bar-bills", label: "Bills" },
       { id: "bar-categories", label: "By category" },
+      { id: "bar-items", label: "Items summary" },
     ],
   },
   {
