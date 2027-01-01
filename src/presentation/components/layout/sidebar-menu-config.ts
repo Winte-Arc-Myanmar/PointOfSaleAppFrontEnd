@@ -22,6 +22,7 @@ import {
   RotateCcw,
   Ruler,
   ScrollText,
+  Shield,
   ShoppingBag,
   ShoppingCart,
   SlidersHorizontal,
@@ -32,6 +33,7 @@ import {
   MicVocal,
   Upload,
   UserRound,
+  Users,
   UtensilsCrossed,
   Warehouse,
   PackagePlus,
@@ -508,6 +510,31 @@ export const SIDEBAR_MENU_GROUPS: SidebarMenuGroup[] = [
       //   icon: ListTree,
       //   permissions: ["bank-statement-lines:read"],
       // },
+    ],
+  },
+  {
+    id: "staff-access",
+    labelKey: "nav.groupStaffAccess",
+    icon: Users,
+    items: [
+      {
+        href: "/users",
+        labelKey: "nav.users",
+        icon: Users,
+        permissions: ["iam:user:write"],
+      },
+      {
+        href: "/roles",
+        labelKey: "nav.roles",
+        icon: Shield,
+        permissions: ["iam:role:write"],
+      },
+      {
+        href: "/role-templates",
+        labelKey: "nav.roleTemplates",
+        icon: LayoutGrid,
+        adminOnly: true,
+      },
     ],
   },
   {

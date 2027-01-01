@@ -309,6 +309,7 @@ export const API_ENDPOINTS = {
     DELETE: (id: string) => `/v1/roles/${id}`,
     ASSIGN_PERMISSIONS: (id: string) => `/v1/roles/${id}/permissions`,
     AVAILABLE_PERMISSIONS: "/v1/roles/available-permissions",
+    TEMPLATES: "/v1/roles/templates",
   },
   PERMISSIONS: {
     LIST: "/v1/permissions",
@@ -322,6 +323,9 @@ export const API_ENDPOINTS = {
     TENANT_MODULES: (id: string) => `/v1/system-admin/tenants/${id}/modules`,
     /** GET preview / POST reset of a tenant's data, part by part */
     TENANT_RESET: (id: string) => `/v1/system-admin/tenants/${id}/reset`,
+    ROLE_TEMPLATES: "/v1/system-admin/role-templates",
+    ROLE_TEMPLATE: (name: string) =>
+      `/v1/system-admin/role-templates/${encodeURIComponent(name)}`,
   },
   VENUE_SETTINGS: "/v1/venue-settings",
   SLIP_INFO: "/v1/venue-settings/slip-info",

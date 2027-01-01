@@ -43,8 +43,6 @@ const hiddenRoutePrefixes = [
   "/bank-statements",
   "/bank-statement-lines",
   "/tenants",
-  "/users",
-  "/roles",
   "/admin",
 ];
 
@@ -69,8 +67,8 @@ const permissionRoutes: RoutePermission[] = [
     permissions: ["customer-interactions:read"],
   },
   { prefix: "/tenants", permissions: ["tenants:read"] },
-  { prefix: "/users", permissions: ["users:read"] },
-  { prefix: "/roles", permissions: ["roles:read"] },
+  { prefix: "/users", permissions: ["iam:user:write"] },
+  { prefix: "/roles", permissions: ["iam:role:write"] },
   { prefix: "/categories", permissions: ["categories:read"] },
   { prefix: "/branches", permissions: ["branches:read"] },
   { prefix: "/locations", permissions: ["locations:read"] },
@@ -203,7 +201,8 @@ export default auth((req) => {
       return goTo(landingFor(userType, access, activeBranch));
     }
 
-    if (pathname.startsWith("/admin")) {
+    const adminPages = ["/admin", "/role-templates"];
+    if (adminPages.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
       if (userType !== "systemAdmin") {
         return goTo(landingFor(userType, access, activeBranch));
       }
