@@ -1,10 +1,14 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useCreateRole } from "@/presentation/hooks/useRoles";
+import { useCreateRole, useRoleTemplates, useSetRolePermissions } from "@/presentation/hooks/useRoles";
+import container from "@/core/infrastructure/di/container";
+import type { IRoleService } from "@/core/domain/services/IRoleService";
+import { getHttpErrorMessage } from "@/lib/http-error";
 import { useToast } from "@/presentation/providers/ToastProvider";
 import { useCreateRoleFormOptions } from "@/presentation/hooks/useCreateRoleFormOptions";
 import { usePermissions } from "@/presentation/hooks/usePermissions";
@@ -19,6 +23,9 @@ import {
 } from "@/presentation/components/ui/select";
 
 const OPTIONAL_PARENT = "__none__";
+const BLANK = "blank";
+const TEMPLATE = "template:";
+const COPY = "copy:";
 
 const schema = z.object({
   name: z.string().min(1, "Role name is required"),
@@ -38,11 +45,14 @@ export function CreateRoleForm({
   onSuccess: () => void;
   onLoadingChange: (loading: boolean) => void;
 }) {
-  const { tenantId: lockedTenantId } = usePermissions();
+  const { tenantId: lockedTenantId, isSystemAdmin } = usePermissions();
   const { data: options, isLoading: isOptionsLoading } =
     useCreateRoleFormOptions();
   const createRole = useCreateRole();
+  const setPermissions = useSetRolePermissions();
+  const router = useRouter();
   const toast = useToast();
+  const [startFrom, setStartFrom] = useState(BLANK);
 
   const form = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -58,6 +68,10 @@ export function CreateRoleForm({
     control: form.control,
     name: "tenantId",
   });
+
+  const { data: templates } = useRoleTemplates(
+    isSystemAdmin ? selectedTenantId || undefined : undefined,
+  );
 
   const parentRoleOptions = useMemo(
     () =>
@@ -83,8 +97,26 @@ export function CreateRoleForm({
   }, [parentRoleOptions, form, isOptionsLoading]);
 
   useEffect(() => {
-    onLoadingChange(createRole.isPending);
-  }, [createRole.isPending, onLoadingChange]);
+    onLoadingChange(createRole.isPending || setPermissions.isPending);
+  }, [createRole.isPending, setPermissions.isPending, onLoadingChange]);
+
+  /** Everything the signed-in user may hand out: the Owner template holds all of it. */
+  const grantable = useMemo(
+    () => new Set(templates?.find((t) => t.name === "Owner")?.permissionIds ?? []),
+    [templates],
+  );
+  const template = startFrom.startsWith(TEMPLATE)
+    ? templates?.find((t) => t.name === startFrom.slice(TEMPLATE.length))
+    : undefined;
+
+  const startingPermissions = async (): Promise<string[]> => {
+    if (template) return template.permissionIds;
+    if (!startFrom.startsWith(COPY)) return [];
+    const source = await container
+      .resolve<IRoleService>("roleService")
+      .getById(startFrom.slice(COPY.length));
+    return (source.permissionIds ?? []).filter((id) => grantable.has(id));
+  };
 
   const onSubmit = (data: FormData) => {
     createRole.mutate(
@@ -95,15 +127,25 @@ export function CreateRoleForm({
         isSystemDefault: Boolean(data.isSystemDefault),
       },
       {
-        onSuccess: () => {
-          toast.success("Role created.");
+        onSuccess: async (created) => {
           form.reset({
             name: "",
             tenantId: lockedTenantId ?? data.tenantId,
             parentId: "",
             isSystemDefault: false,
           });
+          setStartFrom(BLANK);
+          try {
+            const permissionIds = await startingPermissions();
+            if (permissionIds.length > 0) {
+              await setPermissions.mutateAsync({ roleId: created.id, permissionIds });
+            }
+            toast.success("Role created. Check its permissions below.");
+          } catch (err) {
+            toast.error(getHttpErrorMessage(err, "Role created, but its permissions could not be set."));
+          }
           onSuccess();
+          router.push(`/roles/${created.id}`);
         },
         onError: () => toast.error("Failed to create role."),
       }
@@ -118,6 +160,42 @@ export function CreateRoleForm({
         {form.formState.errors.name && (
           <p className="text-sm text-red-600">{form.formState.errors.name.message}</p>
         )}
+      </div>
+
+      <div className="grid gap-2">
+        <Label htmlFor="startFrom">Start from</Label>
+        <Select value={startFrom} onValueChange={setStartFrom}>
+          <SelectTrigger id="startFrom">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={BLANK}>Blank (no permissions)</SelectItem>
+            {(templates ?? [])
+              .filter((t) => t.name !== "Owner")
+              .map((t) => (
+                <SelectItem key={t.name} value={`${TEMPLATE}${t.name}`}>
+                  Template: {t.name}
+                </SelectItem>
+              ))}
+            {parentRoleOptions
+              .filter((r) => !r.isOwner)
+              .map((r) => (
+                <SelectItem key={r.id} value={`${COPY}${r.id}`}>
+                  Copy of: {r.name}
+                </SelectItem>
+              ))}
+          </SelectContent>
+        </Select>
+        <p className="text-xs text-muted">
+          {template
+            ? `${template.permissionIds.length} permissions will be ticked. You can change them after.`
+            : startFrom.startsWith(COPY)
+              ? "Gets the same permissions as that role. You can change them after."
+              : "Tick the permissions yourself after the role is made."}
+          {template && template.leftOut > 0
+            ? ` ${template.leftOut} left out because you don't hold them.`
+            : ""}
+        </p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

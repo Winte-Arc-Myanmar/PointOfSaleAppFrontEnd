@@ -327,6 +327,12 @@ export const SIDEBAR_MENU_GROUPS: SidebarMenuGroup[] = [
         permissions: ["roles:read"],
       },
       {
+        href: "/role-templates",
+        labelKey: "nav.roleTemplates",
+        icon: LayoutGrid,
+        adminOnly: true,
+      },
+      {
         href: "/hostesses",
         labelKey: "nav.hostesses",
         icon: MicVocal,

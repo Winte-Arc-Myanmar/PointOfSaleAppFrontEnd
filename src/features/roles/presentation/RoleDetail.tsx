@@ -16,6 +16,7 @@ import { useRole, useRoles, useSetRolePermissions } from "@/presentation/hooks/u
 import { usePermissionCatalog } from "@/presentation/hooks/usePermissionCatalog";
 import { getPaginatedItems } from "@/presentation/hooks/pagination";
 import { useGrantablePermissions } from "@/presentation/hooks/useGrantablePermissions";
+import { usePermissions } from "@/presentation/hooks/usePermissions";
 import { getHttpErrorMessage } from "@/lib/http-error";
 import { RolePermissionGrid } from "./RolePermissionGrid";
 
@@ -32,6 +33,10 @@ export function RoleDetail({ roleId }: { roleId: string }) {
     [isGrantable, permissionsData],
   );
   const save = useSetRolePermissions();
+  const { access, isSystemAdmin, can } = usePermissions();
+  const isOwnRole =
+    !isSystemAdmin && Boolean(role && access?.some((a) => a.roles.includes(role.name)));
+  const readOnly = isOwnRole || !can("iam:role:write");
   const { data: rolesData } = useRoles();
   const parentName = role?.parentId
     ? getPaginatedItems(rolesData).find((r) => r.id === role.parentId)?.name
@@ -90,9 +95,21 @@ export function RoleDetail({ roleId }: { roleId: string }) {
             </div>
           ) : (
             <div className="space-y-4">
-              <RolePermissionGrid permissions={permissions} selected={selected} onChange={setEdits} />
-              {changed ? (
-                <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-mint/50 bg-background/95 px-5 py-3 shadow-lg backdrop-blur">
+              {isOwnRole ? (
+                <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                  This is your own role, so you can&apos;t change its permissions. Ask someone else who can edit roles.
+                </p>
+              ) : readOnly ? (
+                <p className="text-sm text-muted">You can view these permissions but not change them.</p>
+              ) : null}
+              <RolePermissionGrid
+                permissions={permissions}
+                selected={selected}
+                onChange={setEdits}
+                readOnly={readOnly}
+              />
+              {changed && !readOnly ? (
+                <div className="sticky bottom-24 z-10 mb-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-mint/50 bg-background/95 px-5 py-3 shadow-lg backdrop-blur">
                   <span className="text-sm font-medium">Unsaved permission changes</span>
                   <div className="flex gap-2">
                     <Button type="button" variant="outline" onClick={() => setEdits(null)} disabled={save.isPending}>
