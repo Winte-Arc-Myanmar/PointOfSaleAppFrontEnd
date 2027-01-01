@@ -3,6 +3,7 @@
  * Domain layer - system-admin-only operations.
  */
 
+import type { ManagedRoleTemplate } from "@/core/domain/entities/Role";
 import type {
   OnboardTenantDto,
   SystemAdminCreateUserDto,
@@ -19,4 +20,7 @@ export interface ISystemAdminService {
   assignPermissions(data: AssignPermissionsDto): Promise<void>;
   assignRole(data: AssignRoleDto): Promise<void>;
   getTenantModules(tenantId: string): Promise<string[]>;
+  getRoleTemplates(): Promise<ManagedRoleTemplate[]>;
+  saveRoleTemplate(name: string, permissionIds: string[]): Promise<void>;
+  removeRoleTemplate(name: string): Promise<void>;
 }

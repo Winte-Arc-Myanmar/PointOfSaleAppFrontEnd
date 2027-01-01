@@ -38,4 +38,16 @@ export class SystemAdminService implements ISystemAdminService {
   getTenantModules(tenantId: string) {
     return this.repo.getTenantModules(tenantId);
   }
+
+  getRoleTemplates() {
+    return this.repo.getRoleTemplates();
+  }
+
+  saveRoleTemplate(name: string, permissionIds: string[]) {
+    return this.repo.saveRoleTemplate(name, permissionIds);
+  }
+
+  removeRoleTemplate(name: string) {
+    return this.repo.removeRoleTemplate(name);
+  }
 }

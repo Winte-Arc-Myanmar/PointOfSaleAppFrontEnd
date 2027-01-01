@@ -67,19 +67,22 @@ function Tick({
   checked,
   partial,
   label,
+  disabled,
   onChange,
 }: {
   checked: boolean;
   partial?: boolean;
   label: string;
+  disabled?: boolean;
   onChange: (checked: boolean) => void;
 }) {
   return (
     <input
       type="checkbox"
       aria-label={label}
-      className="h-4 w-4 cursor-pointer accent-emerald-500"
+      className="h-4 w-4 cursor-pointer accent-emerald-500 disabled:cursor-not-allowed"
       checked={checked}
+      disabled={disabled}
       ref={(el) => {
         if (el) el.indeterminate = Boolean(partial) && !checked;
       }}
@@ -96,10 +99,12 @@ export function RolePermissionGrid({
   permissions,
   selected,
   onChange,
+  readOnly,
 }: {
   permissions: Permission[];
   selected: Set<string>;
   onChange: (next: Set<string>) => void;
+  readOnly?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const groups = useMemo(() => groupPermissions(permissions), [permissions]);
@@ -155,8 +160,9 @@ export function RolePermissionGrid({
             type="button"
             role="switch"
             aria-checked={fullAccess}
+            disabled={readOnly}
             onClick={() => set(allIds, !fullAccess)}
-            className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors ${
+            className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
               fullAccess ? "bg-emerald-500" : "bg-muted-foreground/30"
             }`}
           >
@@ -191,6 +197,7 @@ export function RolePermissionGrid({
                   <th colSpan={COLUMNS.length + 2} className="px-4 py-2 text-left">
                     <label className="flex cursor-pointer items-center gap-2 font-semibold text-foreground">
                       <Tick
+                        disabled={readOnly}
                         label={`All of ${group.label}`}
                         checked={held === group.ids.length}
                         partial={held > 0}
@@ -212,6 +219,7 @@ export function RolePermissionGrid({
                         <td key={column.action} className="px-2 py-2 text-center">
                           {permission ? (
                             <Tick
+                              disabled={readOnly}
                               label={`${column.label} ${area.label}`}
                               checked={selected.has(permission.id)}
                               onChange={(on) => toggleCell(area, column.action, on)}
@@ -231,6 +239,7 @@ export function RolePermissionGrid({
                             title={permission.description}
                           >
                             <Tick
+                              disabled={readOnly}
                               label={`${humanize(permission.action)} ${area.label}`}
                               checked={selected.has(permission.id)}
                               onChange={(on) => set([permission.id], on)}
