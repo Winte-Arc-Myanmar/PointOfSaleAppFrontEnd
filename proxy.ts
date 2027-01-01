@@ -155,7 +155,8 @@ export default auth((req) => {
       return goTo(landingFor(userType, access, activeBranch));
     }
 
-    if (pathname.startsWith("/admin")) {
+    const adminPages = ["/admin", "/role-templates"];
+    if (adminPages.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
       if (userType !== "systemAdmin") {
         return goTo(landingFor(userType, access, activeBranch));
       }

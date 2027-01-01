@@ -3,6 +3,7 @@
  * Infrastructure layer.
  */
 
+import type { ManagedRoleTemplate } from "@/core/domain/entities/Role";
 import type { ISystemAdminRepository } from "@/core/domain/repositories/ISystemAdminRepository";
 import type {
   OnboardTenantDto,
@@ -49,6 +50,29 @@ export class ApiSystemAdminRepository implements ISystemAdminRepository {
       API_ENDPOINTS.SYSTEM_ADMIN.TENANT_MODULES(tenantId),
     );
     return Array.isArray(result?.modules) ? result.modules.map(String) : [];
+  }
+
+  async getRoleTemplates(): Promise<ManagedRoleTemplate[]> {
+    const result = await this.httpClient.get<unknown>(API_ENDPOINTS.SYSTEM_ADMIN.ROLE_TEMPLATES);
+    if (!Array.isArray(result)) return [];
+    return result.map((item) => {
+      const t = item as Partial<ManagedRoleTemplate>;
+      return {
+        name: String(t.name ?? ""),
+        builtIn: Boolean(t.builtIn),
+        onboarding: Boolean(t.onboarding),
+        edited: Boolean(t.edited),
+        permissionIds: Array.isArray(t.permissionIds) ? t.permissionIds.map(String) : [],
+      };
+    });
+  }
+
+  async saveRoleTemplate(name: string, permissionIds: string[]): Promise<void> {
+    await this.httpClient.put(API_ENDPOINTS.SYSTEM_ADMIN.ROLE_TEMPLATE(name), { permissionIds });
+  }
+
+  async removeRoleTemplate(name: string): Promise<void> {
+    await this.httpClient.delete(API_ENDPOINTS.SYSTEM_ADMIN.ROLE_TEMPLATE(name));
   }
 }
 

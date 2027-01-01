@@ -72,6 +72,13 @@ export function useAssignRolePermissions() {
 }
 
 
+export function useRoleTemplates(tenantId?: string) {
+  return useQuery({
+    queryKey: [...ROLES_QUERY_KEY, "templates", tenantId ?? null],
+    queryFn: () => getService().getTemplates(tenantId),
+  });
+}
+
 export function useSetRolePermissions() {
   const queryClient = useQueryClient();
   return useMutation({

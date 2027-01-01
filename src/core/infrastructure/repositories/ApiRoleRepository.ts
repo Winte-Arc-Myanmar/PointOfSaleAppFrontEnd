@@ -4,7 +4,7 @@
  */
 
 import type { IRoleRepository } from "@/core/domain/repositories/IRoleRepository";
-import type { Role } from "@/core/domain/entities/Role";
+import type { Role, RoleTemplate } from "@/core/domain/entities/Role";
 import type {
   RoleDto,
   CreateRoleDto,
@@ -79,6 +79,22 @@ export class ApiRoleRepository implements IRoleRepository {
           .map((item) => (item as { id?: unknown })?.id)
           .filter((id): id is string => typeof id === "string")
       : [];
+  }
+
+  async getTemplates(tenantId?: string): Promise<RoleTemplate[]> {
+    const result = await this.httpClient.get<unknown>(
+      API_ENDPOINTS.ROLES.TEMPLATES,
+      tenantId ? { params: { tenantId } } : undefined,
+    );
+    if (!Array.isArray(result)) return [];
+    return result.map((item) => {
+      const t = item as Partial<RoleTemplate>;
+      return {
+        name: String(t.name ?? ""),
+        permissionIds: Array.isArray(t.permissionIds) ? t.permissionIds.map(String) : [],
+        leftOut: Number(t.leftOut ?? 0),
+      };
+    });
   }
 
   async assignPermissions(roleId: string, permissionIds: string[]): Promise<void> {
