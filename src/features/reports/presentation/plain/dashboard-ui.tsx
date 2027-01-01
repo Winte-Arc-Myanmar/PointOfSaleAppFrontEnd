@@ -62,17 +62,18 @@ export function ReportPanel({
 
   return (
     <section className="space-y-4">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
           <h3 className="section-label">{title}</h3>
           {description ? <p className="text-sm text-muted">{description}</p> : null}
         </div>
-        <div className="flex shrink-0 items-center gap-2 print:hidden">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 print:hidden">
           <ReportExportButtons title={title} parts={parts} disabled={isLoading || Boolean(error)} />
           <Button
             type="button"
             variant="ghost"
             size="sm"
+            className="ml-auto sm:ml-0"
             onClick={onRetry}
             disabled={isFetching}
           >
