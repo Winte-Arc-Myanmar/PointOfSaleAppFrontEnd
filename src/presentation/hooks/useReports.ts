@@ -140,6 +140,7 @@ export function useItemSales(params: GetItemSalesParams | null) {
       params?.sortBy,
       params?.sortOrder,
       params?.posSessionId,
+      params?.posType,
     ],
     queryFn: () => {
       const service = container.resolve<IReportService>("reportService");

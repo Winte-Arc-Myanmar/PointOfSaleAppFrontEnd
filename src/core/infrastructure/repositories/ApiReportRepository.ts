@@ -145,6 +145,7 @@ export class ApiReportRepository implements IReportRepository {
         sortBy: params.sortBy,
         sortOrder: params.sortOrder,
         posSessionId: params.posSessionId,
+        posType: params.posType,
       }),
     });
     return toItemSales(dto);
