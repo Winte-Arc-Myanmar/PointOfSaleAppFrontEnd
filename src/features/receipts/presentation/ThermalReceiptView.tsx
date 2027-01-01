@@ -61,7 +61,7 @@ export function ThermalReceiptView({
         <p>Receipt: {receipt.orderInfo.receiptNumber}</p>
         <p>Order: {receipt.orderInfo.orderNumber}</p>
         <p>Date: {formatDateTime(receipt.orderInfo.dateTime)}</p>
-        {receipt.orderInfo.locationName ? (
+        {receipt.orderInfo.locationName && !receipt.header.ownName ? (
           <p>Loc: {receipt.orderInfo.locationName}</p>
         ) : null}
         {receipt.customer?.name ? <p>Guest: {receipt.customer.name}</p> : null}

@@ -155,7 +155,7 @@ export class EscPosReceiptFormatter implements IThermalReceiptFormatter {
     push(`Receipt: ${receipt.orderInfo.receiptNumber}`);
     push(`Order: ${receipt.orderInfo.orderNumber}`);
     push(`Date: ${formatDateTime(receipt.orderInfo.dateTime)}`);
-    if (receipt.orderInfo.locationName) {
+    if (receipt.orderInfo.locationName && !receipt.header.ownName) {
       push(`Loc: ${receipt.orderInfo.locationName}`);
     }
     if (receipt.orderInfo.salesChannel) {
