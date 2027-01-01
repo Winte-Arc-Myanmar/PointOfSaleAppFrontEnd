@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { BadgePercent, Banknote, ChefHat, ConciergeBell, DoorOpen, HandCoins, Mic, Minus, Package, Plus, Receipt, Sparkles, X } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import { Button } from "@/presentation/components/ui/button";
 import { AppLoader } from "@/presentation/components/loader";
 import { useToast } from "@/presentation/providers/ToastProvider";
@@ -11,67 +10,11 @@ import { useUpdateVenueSettings, useVenueSettings } from "@/presentation/hooks/u
 import { apiErrorMessage } from "@/lib/api-error";
 import { cn } from "@/lib/utils";
 import { TaxRateMultiSelect } from "@/features/tax-rates/presentation/TaxRateMultiSelect";
+import { Panel, Section, Switch, SwitchRow } from "./settings-blocks";
+import { SlipInfoSection } from "./SlipInfoSection";
 import type { PriceCurrency, RoomPaymentTiming, VenueSettingUpdate } from "@/core/domain/entities/VenueSetting";
 
 type Draft = Required<VenueSettingUpdate>;
-
-function Switch({
-  label,
-  checked,
-  disabled,
-  onChange,
-}: {
-  label: string;
-  checked: boolean;
-  disabled?: boolean;
-  onChange: (value: boolean) => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className={cn(
-        "relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed",
-        checked ? "bg-emerald-500" : "bg-muted",
-      )}
-    >
-      <span
-        className={cn(
-          "absolute top-0.5 size-5 rounded-full bg-white shadow transition-transform",
-          checked ? "translate-x-5" : "translate-x-0.5",
-        )}
-      />
-    </button>
-  );
-}
-
-function SwitchRow({
-  title,
-  hint,
-  checked,
-  disabled,
-  onChange,
-}: {
-  title: string;
-  hint: string;
-  checked: boolean;
-  disabled?: boolean;
-  onChange: (value: boolean) => void;
-}) {
-  return (
-    <div className={cn("flex items-start justify-between gap-4 py-3", disabled && "opacity-50")}>
-      <div>
-        <p className="text-sm font-medium">{title}</p>
-        {hint ? <p className="mt-0.5 text-xs text-muted">{hint}</p> : null}
-      </div>
-      <Switch label={title} checked={checked} disabled={disabled} onChange={onChange} />
-    </div>
-  );
-}
 
 const QUICK_NOTES_MAX = 30;
 const QUICK_NOTE_MAX = 40;
@@ -135,40 +78,6 @@ function QuickNotesEditor({ notes, onChange }: { notes: string[]; onChange: (not
           {t("shopSettings.addQuickNote")}
         </Button>
       </div>
-    </div>
-  );
-}
-
-function Section({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children: React.ReactNode }) {
-  return (
-    <section className="space-y-3">
-      <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted">
-        <Icon className="size-4" />
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
-
-function Panel({
-  icon: Icon,
-  title,
-  className,
-  children,
-}: {
-  icon?: LucideIcon;
-  title: string;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className={cn("rounded-2xl border border-border bg-background/80 px-5 py-4 shadow-sm", className)}>
-      <h3 className="flex items-center gap-2 text-base font-semibold">
-        {Icon ? <Icon className="size-5 text-mint" /> : null}
-        {title}
-      </h3>
-      {children}
     </div>
   );
 }
@@ -342,6 +251,8 @@ export function VenueSetupForm() {
 
   return (
     <div className="max-w-4xl space-y-8 pb-24">
+      <SlipInfoSection spaEnabled={draft.spaEnabled} ktvEnabled={draft.ktvEnabled} />
+
       <Section icon={DoorOpen} title={t("shopSettings.roomsSection")}>
         <div className="grid gap-4 md:grid-cols-2">
           <Panel icon={Sparkles} title={t("shopSettings.spaCard")}>

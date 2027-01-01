@@ -44,6 +44,7 @@ export function toReceipt(dto: ReceiptDto): Receipt {
       phone: header.phone,
       email: header.email,
       website: header.website,
+      ownName: header.ownName,
     },
     orderInfo: {
       receiptNumber: orderInfo.receiptNumber ?? "",
