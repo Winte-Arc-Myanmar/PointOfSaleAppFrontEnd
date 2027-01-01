@@ -15,6 +15,8 @@ export interface ReceiptHeaderDto {
   phone?: string;
   email?: string;
   website?: string;
+  /** The slip goes by another name than the shop's, so it prints no outlet name. */
+  ownName?: boolean;
 }
 
 export interface ReceiptOrderInfoDto {
