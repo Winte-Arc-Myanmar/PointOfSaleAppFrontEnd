@@ -206,6 +206,8 @@ export interface ItemSalesRow {
   variantId: string;
   productId: string;
   productName: string;
+  /** Empty for an item sold in one form only. */
+  variantName: string;
   variantSku: string;
   categoryId: string;
   categoryName: string;
