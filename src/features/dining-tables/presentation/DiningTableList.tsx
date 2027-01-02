@@ -20,6 +20,7 @@ import { useDiningZones, useDiningZone } from "@/presentation/hooks/useDiningZon
 import type { DiningTable, DiningTableStatus } from "@/core/domain/entities/DiningTable";
 import { getPaginatedItems } from "@/presentation/hooks/pagination";
 import { cn } from "@/lib/utils";
+import { LocationSelect, useShopLocations } from "@/features/locations/presentation/LocationChoice";
 import { CreateDiningTableForm } from "./CreateDiningTableForm";
 import { getDiningTableRowActions } from "./dining-table-row-actions";
 import { getDiningTableTableColumns } from "./dining-table-table-columns";
@@ -54,7 +55,10 @@ export function DiningTableList() {
     sortBy: "sortOrder",
     sortOrder: "asc",
   });
-  const zones = getPaginatedItems(zonesData);
+  const allZones = getPaginatedItems(zonesData);
+  const [locationId, setLocationId] = useState("");
+  const { labelOf } = useShopLocations();
+  const zones = allZones.filter((z) => !locationId || !z.locationId || z.locationId === locationId);
 
   const initialZoneId = searchParams.get("zoneId") ?? zones[0]?.id?.toString() ?? null;
 
@@ -73,6 +77,14 @@ export function DiningTableList() {
       setSelectedZoneId(String(zones[0].id));
     }
   }, [zones, selectedZoneId]);
+
+  const changeLocation = (next: string) => {
+    setLocationId(next);
+    const shown = allZones.filter((z) => !next || !z.locationId || z.locationId === next);
+    if (!shown.some((z) => String(z.id) === selectedZoneId)) {
+      setSelectedZoneId(shown[0] ? String(shown[0].id) : null);
+    }
+  };
 
   useEffect(() => {
     const fromUrl = searchParams.get("zoneId");
@@ -143,13 +155,13 @@ export function DiningTableList() {
     [router, confirm, del, toast]
   );
 
-  const columns = useMemo(
-    () =>
-      getDiningTableTableColumns({
-        onView: (t) => router.push(`/dining-tables/${t.id}`),
-      }),
-    [router]
-  );
+  const columns = getDiningTableTableColumns({
+    onView: (t) => router.push(`/dining-tables/${t.id}`),
+    locationLabel: (t) => {
+      const zone = allZones.find((z) => String(z.id) === t.zoneId);
+      return labelOf(zone?.locationId ? [zone.locationId] : []);
+    },
+  });
 
   const handleQuickStatus = (table: DiningTable, status: DiningTableStatus) => {
     if (table.status === status) return;
@@ -221,7 +233,7 @@ export function DiningTableList() {
     <div className="space-y-5">
       {zonesLoading ? (
         <AppLoader fullScreen={false} size="sm" message="Loading dining zones..." />
-      ) : zones.length === 0 ? (
+      ) : allZones.length === 0 ? (
         <div className="panel rounded-xl bg-background/80">
           <DiningEmptyState
             icon={UtensilsCrossed}
@@ -233,7 +245,11 @@ export function DiningTableList() {
       ) : (
         <>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <ZoneTabs zones={zones} value={selectedZoneId} onChange={setSelectedZoneId} />
+        {zones.length ? (
+          <ZoneTabs zones={zones} value={selectedZoneId} onChange={setSelectedZoneId} />
+        ) : (
+          <p className="text-sm text-muted">No dining zones at this location yet.</p>
+        )}
         <div className="flex items-center gap-2 shrink-0">
           <div className="inline-flex rounded-lg border border-border p-0.5 bg-muted/30">
             <button
@@ -279,6 +295,7 @@ export function DiningTableList() {
           placeholder="Search table number..."
           className="max-w-xs"
         />
+        <LocationSelect value={locationId} onChange={changeLocation} className="sm:w-[200px]" />
         <TableStatusTabs
           value={statusFilter}
           onChange={setStatusFilter}

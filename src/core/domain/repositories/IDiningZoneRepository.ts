@@ -9,6 +9,7 @@ export interface GetDiningZonesParams {
   page?: number;
   limit?: number;
   search?: string;
+  locationId?: string;
   sortBy?: string;
   sortOrder?: "asc" | "desc" | string;
 }

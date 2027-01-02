@@ -5,6 +5,7 @@ export function toDiningZone(dto: DiningZoneDto & { id: string }): DiningZone {
   return {
     id: dto.id,
     tenantId: dto.tenantId ?? "",
+    locationId: dto.locationId ?? null,
     name: dto.name ?? "",
     layoutSvg: dto.layoutSvg ?? "",
     sortOrder: Number(dto.sortOrder) || 0,
@@ -18,6 +19,7 @@ export function toDiningZoneDto(zone: Partial<DiningZone>): DiningZoneDto {
   return {
     ...(zone.id && { id: String(zone.id) }),
     tenantId: zone.tenantId ?? "",
+    locationId: zone.locationId ?? null,
     name: zone.name ?? "",
     layoutSvg: zone.layoutSvg ?? "",
     sortOrder: zone.sortOrder ?? 0,

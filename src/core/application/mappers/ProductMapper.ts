@@ -101,6 +101,7 @@ export function toProduct(dto: ProductDtoRaw): Product {
     })),
     kind: dto.kind ?? "ITEM",
     soldAt: dto.soldAt ?? [],
+    locationIds: dto.locationIds ?? [],
     soldBy: dto.soldBy ?? "EACH",
     timeBlockMinutes: dto.timeBlockMinutes ?? null,
     minimumBlocks: dto.minimumBlocks ?? null,

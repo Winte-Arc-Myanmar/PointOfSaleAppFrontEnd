@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/presentation/components/ui/select";
+import { LocationSelect } from "@/features/locations/presentation/LocationChoice";
 import { getPaginatedItems } from "@/presentation/hooks/pagination";
 import {
   DEFAULT_ZONE_SVG,
@@ -29,6 +30,7 @@ import { cn } from "@/lib/utils";
 
 const schema = z.object({
   tenantId: z.string().min(1, "Tenant is required"),
+  locationId: z.string(),
   name: z.string().min(1, "Name is required"),
   layoutSvg: z.string(),
   sortOrder: z
@@ -44,6 +46,7 @@ type FormData = z.infer<typeof schema>;
 
 const defaultValues: FormData = {
   tenantId: "",
+  locationId: "",
   name: "",
   layoutSvg: DEFAULT_ZONE_SVG,
   sortOrder: "0",
@@ -86,6 +89,7 @@ export function CreateDiningZoneForm({
     create.mutate(
       {
         tenantId: data.tenantId,
+        locationId: data.locationId || null,
         name: data.name.trim(),
         layoutSvg: data.layoutSvg.trim(),
         sortOrder: Number(data.sortOrder),
@@ -116,7 +120,10 @@ export function CreateDiningZoneForm({
               render={({ field }) => (
                 <Select
                   value={field.value}
-                  onValueChange={field.onChange}
+                  onValueChange={(next) => {
+                    field.onChange(next);
+                    form.setValue("locationId", "");
+                  }}
                   disabled={Boolean(lockedTenantId)}
                 >
                   <SelectTrigger id="tenantId">
@@ -146,6 +153,23 @@ export function CreateDiningZoneForm({
             <p className="text-sm text-red-600">{form.formState.errors.sortOrder.message}</p>
           )}
         </div>
+      </div>
+
+      <div className="grid gap-2">
+        <Label htmlFor="locationId">Location</Label>
+        <Controller
+          control={form.control}
+          name="locationId"
+          render={({ field }) => (
+            <LocationSelect
+              id="locationId"
+              tenantId={form.watch("tenantId") || null}
+              value={field.value}
+              onChange={field.onChange}
+            />
+          )}
+        />
+        <p className="text-xs text-muted">Only tills at this location show the zone and its tables.</p>
       </div>
 
       <div className="grid gap-2">

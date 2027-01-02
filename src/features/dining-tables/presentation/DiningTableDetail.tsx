@@ -4,6 +4,7 @@ import Link from "next/link";
 import { LayoutGrid, Info, MapPin } from "lucide-react";
 import { useDiningTable, useUpdateDiningTableStatus } from "@/presentation/hooks/useDiningTables";
 import { useDiningZone } from "@/presentation/hooks/useDiningZones";
+import { useShopLocations } from "@/features/locations/presentation/LocationChoice";
 import { Button } from "@/presentation/components/ui/button";
 import {
   DetailSection,
@@ -23,6 +24,7 @@ export function DiningTableDetail({ diningTableId }: { diningTableId: string }) 
   const toast = useToast();
   const { data: table, isLoading, error } = useDiningTable(diningTableId);
   const { data: zone } = useDiningZone(table?.zoneId ?? null);
+  const { labelOf } = useShopLocations();
   const updateStatus = useUpdateDiningTableStatus();
 
   if (isLoading) return <AppLoader fullScreen={false} size="md" message="Loading table..." />;
@@ -41,6 +43,7 @@ export function DiningTableDetail({ diningTableId }: { diningTableId: string }) 
 
   const serviceRows = [
     { label: "Zone", value: safeText(zone?.name ?? table.zoneId) },
+    { label: "Location", value: zone ? labelOf(zone.locationId ? [zone.locationId] : []) : "…" },
     { label: "Table", value: safeText(table.tableNumber) },
     { label: "Seats", value: String(table.maxSeats) },
     { label: "Shape", value: safeText(table.shape) },

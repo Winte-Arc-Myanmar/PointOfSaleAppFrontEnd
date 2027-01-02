@@ -13,6 +13,7 @@ import { usePagination } from "@/presentation/hooks/usePagination";
 import { useDiningZones, useDeleteDiningZone } from "@/presentation/hooks/useDiningZones";
 import { useDiningTables } from "@/presentation/hooks/useDiningTables";
 import type { DiningZone } from "@/core/domain/entities/DiningZone";
+import { LocationSelect, useShopLocations } from "@/features/locations/presentation/LocationChoice";
 import { CreateDiningZoneForm } from "./CreateDiningZoneForm";
 import { getDiningZoneRowActions } from "./dining-zone-row-actions";
 import { getDiningZoneTableColumns } from "./dining-zone-table-columns";
@@ -26,11 +27,13 @@ function ZoneCard({
   zone,
   tableCount,
   availableCount,
+  location,
   onOpenFloor,
 }: {
   zone: DiningZone;
   tableCount: number;
   availableCount: number;
+  location: string;
   onOpenFloor: () => void;
 }) {
   return (
@@ -41,6 +44,7 @@ function ZoneCard({
           <p className="text-xs text-muted mt-1">
             {tableCount} tables · {availableCount} available
           </p>
+          <p className="text-xs text-muted">{location}</p>
         </div>
         <span className="shrink-0 rounded-md bg-muted px-2 py-1 text-[11px] font-medium text-muted-foreground">
           #{zone.sortOrder + 1}
@@ -69,6 +73,8 @@ export function DiningZoneList() {
 
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
+  const [locationId, setLocationId] = useState("");
+  const { labelOf } = useShopLocations();
   const pagination = usePagination({ pageSize: PAGE_SIZE });
 
   useEffect(() => {
@@ -78,6 +84,7 @@ export function DiningZoneList() {
 
   const { data: zonesResult, isLoading, error, refetch } = useDiningZones({
     search: search || undefined,
+    locationId: locationId || undefined,
     page: pagination.page,
     limit: PAGE_SIZE,
     sortBy: "sortOrder",
@@ -99,7 +106,7 @@ export function DiningZoneList() {
 
   useEffect(() => {
     pagination.reset(1);
-  }, [search, pagination.reset]);
+  }, [search, locationId, pagination.reset]);
 
   const actions = useMemo(
     () =>
@@ -124,13 +131,10 @@ export function DiningZoneList() {
     [router, confirm, del, toast]
   );
 
-  const columns = useMemo(
-    () =>
-      getDiningZoneTableColumns({
-        onView: (z) => router.push(`/dining-zones/${z.id}`),
-      }),
-    [router]
-  );
+  const columns = getDiningZoneTableColumns({
+    onView: (z) => router.push(`/dining-zones/${z.id}`),
+    locationLabel: labelOf,
+  });
 
   return (
     <EntityListWithCreateModal<DiningZone>
@@ -139,7 +143,7 @@ export function DiningZoneList() {
       actions={actions}
       isLoading={isLoading}
       loadingText="Loading dining zones..."
-      emptyText={search ? "No dining zones match your search." : "No dining zones yet."}
+      emptyText={search || locationId ? "No dining zones match your filters." : "No dining zones yet."}
       error={
         error
           ? {
@@ -150,11 +154,14 @@ export function DiningZoneList() {
       }
       topContent={
         <div className="space-y-4 mb-4">
-          <Input
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search zones (Main Dining, Patio, Bar...)"
-          />
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Input
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Search zones (Main Dining, Patio, Bar...)"
+            />
+            <LocationSelect value={locationId} onChange={setLocationId} className="sm:w-[220px]" />
+          </div>
           {zones.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
               {zones.map((zone) => {
@@ -167,6 +174,7 @@ export function DiningZoneList() {
                     key={zone.id}
                     zone={zone}
                     tableCount={total}
+                    location={labelOf(zone.locationId ? [zone.locationId] : [])}
                     availableCount={counts?.AVAILABLE ?? 0}
                     onOpenFloor={() => router.push(`/dining-tables?zoneId=${zone.id}`)}
                   />
