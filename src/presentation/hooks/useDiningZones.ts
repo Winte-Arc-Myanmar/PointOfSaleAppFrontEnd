@@ -18,6 +18,7 @@ export function useDiningZones(params?: GetDiningZonesParams) {
       params?.page,
       params?.limit,
       params?.search,
+      params?.locationId,
       params?.sortBy,
       params?.sortOrder,
     ],

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { LayoutGrid, UtensilsCrossed, Info, Pencil } from "lucide-react";
 import { useDiningZone } from "@/presentation/hooks/useDiningZones";
 import { useDiningTables } from "@/presentation/hooks/useDiningTables";
+import { useShopLocations } from "@/features/locations/presentation/LocationChoice";
 import { Button } from "@/presentation/components/ui/button";
 import {
   DetailSection,
@@ -23,6 +24,7 @@ import type { DiningTableStatus } from "@/core/domain/entities/DiningTable";
 export function DiningZoneDetail({ diningZoneId }: { diningZoneId: string }) {
   const router = useRouter();
   const { data: zone, isLoading, error } = useDiningZone(diningZoneId);
+  const { labelOf } = useShopLocations();
   const [statusFilter, setStatusFilter] = useState<DiningTableStatus | "ALL">("ALL");
 
   const { data: tablesResult, isLoading: tablesLoading } = useDiningTables({
@@ -57,6 +59,7 @@ export function DiningZoneDetail({ diningZoneId }: { diningZoneId: string }) {
 
   const overviewRows = [
     { label: "Zone name", value: safeText(zone.name) },
+    { label: "Location", value: labelOf(zone.locationId ? [zone.locationId] : []) },
     { label: "Display order", value: String(zone.sortOrder) },
     { label: "Tables on floor", value: String(tablesResult?.total ?? zoneTables.length) },
     { label: "Tenant ID", value: safeText(zone.tenantId), mono: true },

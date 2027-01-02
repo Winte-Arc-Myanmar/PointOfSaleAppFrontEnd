@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -18,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/presentation/components/ui/select";
+import { LocationSelect } from "@/features/locations/presentation/LocationChoice";
 import { getPaginatedItems } from "@/presentation/hooks/pagination";
 import {
   getStatusConfig,
@@ -118,6 +119,18 @@ export function CreateDiningTableForm({
     [zones, selectedTenantId]
   );
 
+  const [pickedLocation, setPickedLocation] = useState<string | null>(null);
+  const locationId =
+    pickedLocation ?? filteredZones.find((z) => String(z.id) === selectedZoneId)?.locationId ?? "";
+  const inLocation = (zone: { locationId: string | null }, wanted: string) =>
+    !wanted || !zone.locationId || zone.locationId === wanted;
+  const shownZones = filteredZones.filter((z) => inLocation(z, locationId));
+  const changeLocation = (next: string) => {
+    setPickedLocation(next);
+    const current = filteredZones.find((z) => String(z.id) === form.getValues("zoneId"));
+    if (current && !inLocation(current, next)) form.setValue("zoneId", "");
+  };
+
   useEffect(() => {
     if (!selectedZoneId) return;
     const occupied = zoneTables
@@ -188,7 +201,7 @@ export function CreateDiningTableForm({
 
   return (
     <form id={formId} onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 items-start sm:grid-cols-2 gap-4">
         {!lockedTenantId && (
           <div className="grid gap-2">
             <Label htmlFor="tenantId">Tenant</Label>
@@ -198,7 +211,10 @@ export function CreateDiningTableForm({
               render={({ field }) => (
                 <Select
                   value={field.value}
-                  onValueChange={field.onChange}
+                  onValueChange={(next) => {
+                    field.onChange(next);
+                    setPickedLocation(null);
+                  }}
                   disabled={Boolean(lockedTenantId)}
                 >
                   <SelectTrigger id="tenantId">
@@ -221,6 +237,17 @@ export function CreateDiningTableForm({
         )}
 
         <div className="grid gap-2">
+          <Label htmlFor="locationId">Location</Label>
+          <LocationSelect
+            id="locationId"
+            tenantId={selectedTenantId || null}
+            value={locationId}
+            onChange={changeLocation}
+          />
+          <p className="text-xs text-muted">A table is at the location of its zone.</p>
+        </div>
+
+        <div className="grid gap-2">
           <Label htmlFor="zoneId">Dining zone</Label>
           <Controller
             control={form.control}
@@ -237,7 +264,7 @@ export function CreateDiningTableForm({
                   />
                 </SelectTrigger>
                 <SelectContent>
-                  {filteredZones.map((z) => (
+                  {shownZones.map((z) => (
                     <SelectItem key={z.id} value={String(z.id)}>
                       {z.name}
                     </SelectItem>

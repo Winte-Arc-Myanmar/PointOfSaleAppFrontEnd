@@ -1,5 +1,6 @@
 "use client";
 
+import { useShopLocations } from "@/features/locations/presentation/LocationChoice";
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -52,6 +53,7 @@ type DetailTabKey = (typeof DETAIL_TABS)[number]["key"];
 
 export function ProductDetail({ productId }: { productId: string }) {
   const { data: product, isLoading, error } = useProduct(productId);
+  const { labelOf } = useShopLocations();
   const { data: modifierGroupsResult } = useModifierGroups({ page: 1, limit: 200 });
   const { data: recipesResult } = useRecipes({ page: 1, limit: 500 });
   const { data: bundlesResult } = useBundles({ page: 1, limit: 500 });
@@ -108,6 +110,7 @@ export function ProductDetail({ productId }: { productId: string }) {
         },
         { label: "Kind", value: KIND_LABEL[product.kind] },
         { label: "Sold at", value: soldAtLabel(product.soldAt) },
+        { label: "Locations", value: labelOf(product.locationIds) },
         {
           label: "Sold by",
           value:
