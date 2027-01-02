@@ -35,6 +35,7 @@ import { toProductDto } from "@/core/application/mappers/ProductMapper";
 import type { ProductDto } from "@/core/application/dtos/ProductDto";
 import type { Product } from "@/core/domain/entities/Product";
 import type { PosType } from "@/core/domain/entities/PosReport";
+import { LocationChips } from "@/features/locations/presentation/LocationChoice";
 import { ProductImageField } from "../ProductImageField";
 import { PlacePicker } from "../ProductKindFields";
 import { autoSku, pickUom, quickTerms, TAB_OF, type QuickType } from "./quick-product";
@@ -104,6 +105,7 @@ export function QuickProductForm({ type, product }: { type: QuickType; product?:
   );
   const [taxRateIds, setTaxRateIds] = useState<string[]>(product?.taxRateIds ?? []);
   const [soldAt, setSoldAt] = useState<PosType[]>(product?.soldAt ?? []);
+  const [locationIds, setLocationIds] = useState<string[]>(product?.locationIds ?? []);
   const [perHour, setPerHour] = useState(product ? product.soldBy === "TIME" : true);
   const [rents, setRents] = useState<"KTV_ROOM" | "SPA_ROOM" | "TABLE">(product?.rents ?? "KTV_ROOM");
   const [placeIds, setPlaceIds] = useState<string[]>(product?.rentalPlaceIds ?? []);
@@ -184,6 +186,7 @@ export function QuickProductForm({ type, product }: { type: QuickType; product?:
 
     const terms = quickTerms(type, {
       soldAt,
+      locationIds,
       perHour,
       rents,
       rentalPlaceIds: placeIds,
@@ -529,6 +532,7 @@ export function QuickProductForm({ type, product }: { type: QuickType; product?:
                 ))}
               </div>
             </div>
+            <LocationChips tenantId={tenant || null} value={locationIds} onChange={setLocationIds} />
             <label className="flex cursor-pointer items-center gap-2 text-sm">
               <input
                 type="checkbox"

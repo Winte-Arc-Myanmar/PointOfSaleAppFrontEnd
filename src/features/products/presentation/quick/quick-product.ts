@@ -21,6 +21,7 @@ export function quickTerms(
   type: QuickType,
   choice: {
     soldAt: ProductTerms["soldAt"];
+    locationIds: string[];
     perHour: boolean;
     rents: "KTV_ROOM" | "SPA_ROOM" | "TABLE";
     rentalPlaceIds: string[];
@@ -35,6 +36,7 @@ export function quickTerms(
     return {
       kind: "SERVICE",
       soldAt: ["KTV"],
+      locationIds: choice.locationIds,
       soldBy: choice.perHour ? "TIME" : "EACH",
       timeBlockMinutes: choice.perHour ? 60 : null,
       minimumBlocks: choice.perHour ? 1 : null,
@@ -53,6 +55,7 @@ export function quickTerms(
     return {
       kind: "RENTAL",
       soldAt: [{ KTV_ROOM: "KTV", SPA_ROOM: "SPA", TABLE: "BAR" }[choice.rents] as "KTV" | "SPA" | "BAR"],
+      locationIds: choice.locationIds,
       soldBy: fixed ? "EACH" : "TIME",
       timeBlockMinutes: fixed ? null : choice.blockMinutes,
       minimumBlocks: fixed ? null : Math.max(1, choice.minimumBlocks),
@@ -66,6 +69,7 @@ export function quickTerms(
   return {
     kind: "ITEM",
     soldAt: choice.soldAt,
+    locationIds: choice.locationIds,
     soldBy: "EACH",
     timeBlockMinutes: null,
     minimumBlocks: null,

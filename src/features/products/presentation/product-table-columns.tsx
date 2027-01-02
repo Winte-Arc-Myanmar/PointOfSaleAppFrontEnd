@@ -5,12 +5,13 @@ import { KIND_LABEL, soldAtLabel, soldByLabel } from "./product-kind-text";
 
 type ProductTableColumnOptions = {
   onView?: (product: Product) => void;
+  locationLabel: (locationIds: string[]) => string;
 };
 
 export function getProductTableColumns(
-  options: ProductTableColumnOptions = {},
+  options: ProductTableColumnOptions,
 ): DataTableColumn<Product>[] {
-  const { onView } = options;
+  const { onView, locationLabel } = options;
 
   return [
     {
@@ -58,6 +59,12 @@ export function getProductTableColumns(
       header: "Sold at",
       className: "min-w-[110px]",
       render: (p) => <span className="text-muted">{soldAtLabel(p.soldAt)}</span>,
+    },
+    {
+      key: "locationIds",
+      header: "Locations",
+      className: "min-w-[130px]",
+      render: (p) => <span className="text-muted">{locationLabel(p.locationIds)}</span>,
     },
     {
       key: "soldBy",

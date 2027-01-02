@@ -30,6 +30,7 @@ export class ApiDiningZoneRepository implements IDiningZoneRepository {
           page,
           limit,
           ...(params?.search ? { search: params.search } : {}),
+          ...(params?.locationId ? { locationId: params.locationId } : {}),
           ...(params?.sortBy ? { sortBy: params.sortBy } : {}),
           ...(params?.sortOrder ? { sortOrder: params.sortOrder } : {}),
         },
