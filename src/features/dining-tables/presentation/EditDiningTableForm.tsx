@@ -21,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/presentation/components/ui/select";
+import { LocationSelect } from "@/features/locations/presentation/LocationChoice";
 import { getPaginatedItems } from "@/presentation/hooks/pagination";
 import {
   getStatusConfig,
@@ -85,6 +86,18 @@ export function EditDiningTableForm({ diningTableId }: { diningTableId: string }
   const status = useWatch({ control: form.control, name: "status" });
   const posX = useWatch({ control: form.control, name: "posX" });
   const posY = useWatch({ control: form.control, name: "posY" });
+
+  const [pickedLocation, setPickedLocation] = useState<string | null>(null);
+  const locationId =
+    pickedLocation ?? filteredZones.find((z) => String(z.id) === zoneId)?.locationId ?? "";
+  const inLocation = (zone: { locationId: string | null }, wanted: string) =>
+    !wanted || !zone.locationId || zone.locationId === wanted;
+  const shownZones = filteredZones.filter((z) => inLocation(z, locationId));
+  const changeLocation = (next: string) => {
+    setPickedLocation(next);
+    const current = filteredZones.find((z) => String(z.id) === form.getValues("zoneId"));
+    if (current && !inLocation(current, next)) form.setValue("zoneId", "");
+  };
 
   const { data: selectedZone } = useDiningZone(zoneId || null);
   const { data: zoneTablesData } = useDiningTables({
@@ -169,26 +182,44 @@ export function EditDiningTableForm({ diningTableId }: { diningTableId: string }
       </div>
 
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 max-w-4xl">
-        <div className="grid gap-2">
-          <Label htmlFor="zoneId">Dining zone</Label>
-          <Controller
-            control={form.control}
-            name="zoneId"
-            render={({ field }) => (
-              <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger id="zoneId">
-                  <SelectValue placeholder="Select zone" />
-                </SelectTrigger>
-                <SelectContent>
-                  {filteredZones.map((z) => (
-                    <SelectItem key={z.id} value={String(z.id)}>
-                      {z.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+        <div className="grid grid-cols-1 items-start sm:grid-cols-2 gap-4">
+          <div className="grid gap-2">
+            <Label htmlFor="locationId">Location</Label>
+            <LocationSelect
+              id="locationId"
+              tenantId={table.tenantId}
+              value={locationId}
+              onChange={changeLocation}
+            />
+            <p className="text-xs text-muted">A table is at the location of its zone.</p>
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="zoneId">Dining zone</Label>
+            <Controller
+              control={form.control}
+              name="zoneId"
+              render={({ field }) => (
+                <Select
+                  value={field.value}
+                  onValueChange={(next) => next && field.onChange(next)}
+                >
+                  <SelectTrigger id="zoneId">
+                    <SelectValue placeholder="Select zone" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {shownZones.map((z) => (
+                      <SelectItem key={z.id} value={String(z.id)}>
+                        {z.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+            {form.formState.errors.zoneId && (
+              <p className="text-sm text-red-600">{form.formState.errors.zoneId.message}</p>
             )}
-          />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

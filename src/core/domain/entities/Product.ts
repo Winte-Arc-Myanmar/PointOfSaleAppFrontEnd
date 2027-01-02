@@ -27,6 +27,8 @@ export interface ProductTerms {
   kind: ProductKind;
   /** POS areas it is sold at; empty means every area. */
   soldAt: PosType[];
+  /** Locations it is sold at; empty means every location. */
+  locationIds: string[];
   soldBy: SoldBy;
   /** TIME: minutes one unit buys (60 = per hour) and the fewest units sold. */
   timeBlockMinutes: number | null;
