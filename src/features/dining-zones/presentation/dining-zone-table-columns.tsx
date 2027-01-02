@@ -3,12 +3,13 @@ import type { DiningZone } from "@/core/domain/entities/DiningZone";
 
 type DiningZoneTableColumnOptions = {
   onView?: (zone: DiningZone) => void;
+  locationLabel: (locationIds: string[]) => string;
 };
 
 export function getDiningZoneTableColumns(
-  options: DiningZoneTableColumnOptions = {}
+  options: DiningZoneTableColumnOptions
 ): DataTableColumn<DiningZone>[] {
-  const { onView } = options;
+  const { onView, locationLabel } = options;
 
   return [
     {
@@ -31,6 +32,16 @@ export function getDiningZoneTableColumns(
             {z.name}
           </span>
         ),
+    },
+    {
+      key: "locationId",
+      header: "Location",
+      className: "min-w-[130px]",
+      render: (z) => (
+        <span className="text-sm text-foreground">
+          {locationLabel(z.locationId ? [z.locationId] : [])}
+        </span>
+      ),
     },
     {
       key: "sortOrder",

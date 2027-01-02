@@ -4,12 +4,13 @@ import { getStatusConfig } from "@/features/dining/shared/dining-ui";
 
 type DiningTableTableColumnOptions = {
   onView?: (table: DiningTable) => void;
+  locationLabel: (table: DiningTable) => string;
 };
 
 export function getDiningTableTableColumns(
-  options: DiningTableTableColumnOptions = {}
+  options: DiningTableTableColumnOptions
 ): DataTableColumn<DiningTable>[] {
-  const { onView } = options;
+  const { onView, locationLabel } = options;
 
   return [
     {
@@ -29,6 +30,12 @@ export function getDiningTableTableColumns(
         ) : (
           <span className="font-medium text-foreground">{t.tableNumber}</span>
         ),
+    },
+    {
+      key: "location",
+      header: "Location",
+      className: "min-w-[130px]",
+      render: (t) => <span className="text-sm text-foreground">{locationLabel(t)}</span>,
     },
     {
       key: "maxSeats",
