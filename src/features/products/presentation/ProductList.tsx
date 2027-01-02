@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/presentation/components/ui/select";
+import { LocationSelect, useShopLocations } from "@/features/locations/presentation/LocationChoice";
 import { useCategoryTree } from "@/presentation/hooks/useCategories";
 import { ExcelTransferButtons } from "@/presentation/components/excel/ExcelTransferButtons";
 import { EntityListWithCreateModal } from "@/presentation/components/list/EntityListWithCreateModal";
@@ -125,6 +126,8 @@ export function ProductList({ scope }: { scope: ProductScope }) {
   const [search, setSearch] = useState("");
   const [selectedCategoryId, setSelectedCategoryId] = useState("__all__");
   const [availability, setAvailability] = useState<"all" | "available" | "unavailable">("all");
+  const [locationId, setLocationId] = useState("");
+  const { labelOf } = useShopLocations();
   const [area, setArea] = useState<PosType | "all">("all");
   const pagination = usePagination({ pageSize: PAGE_SIZE });
   const { page, setPage, reset: resetPage, getTotalPages } = pagination;
@@ -182,7 +185,8 @@ export function ProductList({ scope }: { scope: ProductScope }) {
         (chargedBy === "all" || p.soldBy === chargedBy) &&
         (place === "all" || p.rents === place) &&
         (availability === "all" || p.isAvailable === (availability === "available")) &&
-        (area === "all" || !p.soldAt.length || p.soldAt.includes(area)),
+        (area === "all" || !p.soldAt.length || p.soldAt.includes(area)) &&
+        (!locationId || !p.locationIds.length || p.locationIds.includes(locationId)),
     );
 
     if (selectedCategoryId === "__all__") return byAvailability;
@@ -193,7 +197,7 @@ export function ProductList({ scope }: { scope: ProductScope }) {
     return byAvailability.filter((p) =>
       allowedCategoryIds.has(String(p.categoryId)),
     );
-  }, [area, availability, categoryFamilyMap, chargedBy, config, place, productsResult?.items, search, selectedCategoryId]);
+  }, [area, availability, categoryFamilyMap, chargedBy, config, locationId, place, productsResult?.items, search, selectedCategoryId]);
 
   const categoryOptions = useMemo(() => {
     return flattenCategoryTree(categoryTree).map((category) => ({
@@ -218,10 +222,13 @@ export function ProductList({ scope }: { scope: ProductScope }) {
 
   useEffect(() => {
     resetPage(1);
-  }, [selectedCategoryId, availability, area, chargedBy, place, resetPage]);
+  }, [selectedCategoryId, availability, area, chargedBy, locationId, place, resetPage]);
 
   const columns = useMemo<DataTableColumn<Product>[]>(() => {
-    if (isMenu) return getProductTableColumns({ onView: (p) => router.push(`/products/${p.id}`) });
+    if (isMenu) return getProductTableColumns({
+        onView: (p) => router.push(`/products/${p.id}`),
+        locationLabel: labelOf,
+      });
     return [
       {
         key: "name",
@@ -271,7 +278,7 @@ export function ProductList({ scope }: { scope: ProductScope }) {
         ),
       },
     ];
-  }, [chargeTags, isMenu, placeKind, placesOf, priceWithUnit, router, scope, t]);
+  }, [chargeTags, isMenu, labelOf, placeKind, placesOf, priceWithUnit, router, scope, t]);
 
   return (
     <EntityListWithCreateModal<Product>
@@ -285,6 +292,7 @@ export function ProductList({ scope }: { scope: ProductScope }) {
         selectedCategoryId !== "__all__" ||
         availability !== "all" ||
         area !== "all" ||
+        locationId !== "" ||
         chargedBy !== "all" ||
         place !== "all"
           ? t("addProduct.noMatch")
@@ -372,6 +380,9 @@ export function ProductList({ scope }: { scope: ProductScope }) {
               ))}
             </SelectContent>
           </Select>
+          ) : null}
+          {isMenu ? (
+            <LocationSelect value={locationId} onChange={setLocationId} className="sm:w-[190px]" />
           ) : null}
         </div>
         </div>

@@ -100,6 +100,7 @@ export function EditProductForm({ productId }: { productId: string }) {
         terms: {
           kind: product.kind,
           soldAt: product.soldAt,
+          locationIds: product.locationIds,
           soldBy: product.soldBy,
           timeBlockMinutes: product.timeBlockMinutes,
           minimumBlocks: product.minimumBlocks,

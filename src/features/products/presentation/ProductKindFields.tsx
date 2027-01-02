@@ -1,5 +1,6 @@
 "use client";
 
+import { LocationChips } from "@/features/locations/presentation/LocationChoice";
 import { Input } from "@/presentation/components/ui/input";
 import { Label } from "@/presentation/components/ui/label";
 import { useKtvRooms } from "@/presentation/hooks/useKtvRooms";
@@ -262,6 +263,12 @@ export function ProductKindFields({
           ))}
         </div>
       </div>
+
+      <LocationChips
+        tenantId={tenantId}
+        value={value.locationIds}
+        onChange={(locationIds) => set({ locationIds })}
+      />
 
       <div className="space-y-2">
         <p className="text-sm font-medium">Sold by</p>

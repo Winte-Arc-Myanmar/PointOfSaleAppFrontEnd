@@ -38,6 +38,7 @@ export const PLACE_AREA: Record<RentalPlace, PosType> = {
 export const DEFAULT_TERMS: ProductTerms = {
   kind: "ITEM",
   soldAt: [],
+  locationIds: [],
   soldBy: "EACH",
   timeBlockMinutes: null,
   minimumBlocks: null,

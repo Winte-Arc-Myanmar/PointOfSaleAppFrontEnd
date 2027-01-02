@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useDiningZone, useUpdateDiningZone } from "@/presentation/hooks/useDiningZones";
@@ -13,6 +13,9 @@ import { Button } from "@/presentation/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Input } from "@/presentation/components/ui/input";
 import { Label } from "@/presentation/components/ui/label";
+import { LocationSelect } from "@/features/locations/presentation/LocationChoice";
+import { useConfirm } from "@/presentation/hooks/useConfirm";
+import { useDiningTables } from "@/presentation/hooks/useDiningTables";
 import { AppLoader } from "@/presentation/components/loader";
 import {
   FLOOR_PLAN_HEIGHT,
@@ -24,6 +27,7 @@ import {
 const REDIRECT_DELAY_MS = 1500;
 
 const schema = z.object({
+  locationId: z.string(),
   name: z.string().min(1, "Name is required"),
   layoutSvg: z.string(),
   sortOrder: z
@@ -42,11 +46,19 @@ export function EditDiningZoneForm({ diningZoneId }: { diningZoneId: string }) {
   const toast = useToast();
   const update = useUpdateDiningZone();
   const { data: zone, isLoading, error } = useDiningZone(diningZoneId);
+  const confirm = useConfirm();
+  const { data: seated } = useDiningTables({
+    page: 1,
+    limit: 200,
+    zoneId: diningZoneId,
+    status: "OCCUPIED",
+  });
   const [showSuccess, setShowSuccess] = useState(false);
 
   const form = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: {
+      locationId: "",
       name: "",
       layoutSvg: "",
       sortOrder: "0",
@@ -56,6 +68,7 @@ export function EditDiningZoneForm({ diningZoneId }: { diningZoneId: string }) {
   useEffect(() => {
     if (zone) {
       form.reset({
+        locationId: zone.locationId ?? "",
         name: zone.name,
         layoutSvg: zone.layoutSvg,
         sortOrder: String(zone.sortOrder),
@@ -63,12 +76,22 @@ export function EditDiningZoneForm({ diningZoneId }: { diningZoneId: string }) {
     }
   }, [zone, form]);
 
-  const onSubmit = (data: FormData) => {
+  const onSubmit = async (data: FormData) => {
     setShowSuccess(false);
+    const openTables = seated?.items ?? [];
+    if (data.locationId && data.locationId !== (zone?.locationId ?? "") && openTables.length) {
+      const ok = await confirm({
+        title: "Guests are seated here",
+        description: `Open tables: ${openTables.map((t) => t.tableNumber).join(", ")}. After this change only tills at the new location show these tables.`,
+        confirmLabel: "Change location",
+      });
+      if (!ok) return;
+    }
     update.mutate(
       {
         id: diningZoneId,
         data: {
+          locationId: data.locationId || null,
           name: data.name.trim(),
           layoutSvg: data.layoutSvg.trim(),
           sortOrder: Number(data.sortOrder),
@@ -127,6 +150,23 @@ export function EditDiningZoneForm({ diningZoneId }: { diningZoneId: string }) {
               <p className="text-sm text-red-600">{form.formState.errors.sortOrder.message}</p>
             )}
           </div>
+        </div>
+
+        <div className="grid gap-2">
+          <Label htmlFor="locationId">Location</Label>
+          <Controller
+            control={form.control}
+            name="locationId"
+            render={({ field }) => (
+              <LocationSelect
+                id="locationId"
+                tenantId={zone.tenantId}
+                value={field.value}
+                onChange={field.onChange}
+              />
+            )}
+          />
+          <p className="text-xs text-muted">Only tills at this location show the zone and its tables.</p>
         </div>
 
         <div className="grid gap-2">
